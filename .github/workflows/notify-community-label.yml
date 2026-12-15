@@ -1,0 +1,42 @@
+name: Notify on Community Contribution Label
+
+on:
+  workflow_call:
+    inputs:
+      label:
+        description: Label name that triggers the mention
+        type: string
+        default: "community contribution"
+      mention:
+        description: GitHub handle or team to mention (e.g., @rpaik-vijil)
+        type: string
+        default: "@rpaik-vijil"
+
+jobs:
+  notify:
+    name: Notify Maintainer
+    if: github.event.label.name == inputs.label
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment to notify maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          LABEL_NAME: ${{ inputs.label }}
+          MENTION: ${{ inputs.mention }}
+        run: |
+          set -euo pipefail
+
+          already_notified=$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
+            --jq '[.[] | select(.body | contains("<!-- community-contribution-notify -->"))] | length')
+
+          if [[ "$already_notified" -gt 0 ]]; then
+            echo "Already notified for PR #$PR_NUMBER."
+            exit 0
+          fi
+
+          body=$(printf '<!-- community-contribution-notify -->\ncc %s — this PR was labeled `%s`.' "$MENTION" "$LABEL_NAME")
+          gh pr comment "$PR_NUMBER" --body "$body"

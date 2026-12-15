@@ -26,3 +26,25 @@ jobs:
 ```
 
 Then require the `dco / Verify DCO Sign-off` status check in your branch protection rules or repository rulesets, and enable **Require contributors to sign off on web-based commits** in repository or organization settings.
+
+### Community Contribution Label Notification (`.github/workflows/notify-community-label.yml`)
+
+Mentions a maintainer (`@rpaik-vijil` by default) in a pull request comment when the `community contribution` label is added (safe for fork PRs via `pull_request_target` with no code checkout).
+
+To enable it in any `vijilAI` repository, add `.github/workflows/notify-community-label.yml`:
+
+```yaml
+name: Notify on Community Contribution Label
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  notify:
+    if: github.event.label.name == 'community contribution'
+    uses: vijilAI/.github/.github/workflows/notify-community-label.yml@main
+```
