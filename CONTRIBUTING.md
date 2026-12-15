@@ -8,6 +8,7 @@ All contributions require a Developer Certificate of Origin (DCO) sign-off. By s
 
 ### How to sign off commits
 
+#### Git CLI
 Add the `-s` (or `--signoff`) flag whenever you commit:
 
 ```bash
@@ -26,6 +27,23 @@ Make sure your Git identity is configured first:
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 ```
+
+#### GitHub Web UI
+- When **web-based commit sign-offs** are enabled on the repository or organization, GitHub automatically appends `Signed-off-by:` to commits made through the browser (file edits, new files, and applied PR suggestions).
+- If the Commit changes dialog does not show an automatic sign-off notice, add `Signed-off-by: Your Name <you@example.com>` on its own line in the **Extended description** box before committing.
+- *Note:* GitHub's web UI cannot retroactively sign off commits already pushed to a pull request branch—use the CLI commands below to fix those.
+
+#### VS Code / Cursor
+Enable automatic sign-offs for all commits made through the Source Control panel by adding this to your user `settings.json`:
+
+```json
+{
+  "git.alwaysSignOff": true
+}
+```
+
+#### JetBrains IDEs (PyCharm, IntelliJ, GoLand, etc.)
+In the **Commit** tool window, click the gear icon (**Commit Options**) and enable **Sign-off commit**.
 
 ### Fixing commits missing a sign-off
 
