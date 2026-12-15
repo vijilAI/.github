@@ -1,34 +1,64 @@
-name: Notify on Community Contribution Label
+name: Community Contribution Label & Notify
 
 on:
   workflow_call:
     inputs:
       label:
-        description: Label name that triggers the mention
+        description: Label name for external community pull requests
         type: string
         default: "community contribution"
+      label_color:
+        description: Hex color (without #) used if the label needs to be created
+        type: string
+        default: "C2E0C6"
+      label_description:
+        description: Description used if the label needs to be created
+        type: string
+        default: "Pull request from community members"
       mention:
         description: GitHub handle or team to mention (e.g., @rpaik-vijil)
         type: string
         default: "@rpaik-vijil"
 
 jobs:
-  notify:
-    name: Notify Maintainer
-    if: github.event.label.name == inputs.label
+  community-pr:
+    name: Label & Notify Maintainer
+    if: >
+      (github.event.action == 'opened' &&
+       github.event.pull_request.author_association != 'MEMBER' &&
+       github.event.pull_request.author_association != 'OWNER' &&
+       github.event.pull_request.user.type != 'Bot') ||
+      (github.event.action == 'labeled' &&
+       github.event.label.name == inputs.label)
     runs-on: ubuntu-latest
     permissions:
+      issues: write
       pull-requests: write
     steps:
-      - name: Comment to notify maintainer
+      - name: Auto-label external PR and notify maintainer
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          EVENT_ACTION: ${{ github.event.action }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           LABEL_NAME: ${{ inputs.label }}
+          LABEL_COLOR: ${{ inputs.label_color }}
+          LABEL_DESCRIPTION: ${{ inputs.label_description }}
           MENTION: ${{ inputs.mention }}
         run: |
           set -euo pipefail
+
+          if [[ "$EVENT_ACTION" == "opened" ]]; then
+            # Create the label if it doesn't exist yet on this repo (leaves existing label untouched)
+            gh label create "$LABEL_NAME" \
+              --repo "$GH_REPO" \
+              --color "$LABEL_COLOR" \
+              --description "$LABEL_DESCRIPTION" 2>/dev/null || true
+
+            gh api "repos/$GH_REPO/issues/$PR_NUMBER/labels" \
+              -f "labels[]=$LABEL_NAME" >/dev/null
+            echo "Applied label '$LABEL_NAME' to PR #$PR_NUMBER."
+          fi
 
           already_notified=$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
             --jq '[.[] | select(.body | contains("<!-- community-contribution-notify -->"))] | length')
@@ -39,4 +69,6 @@ jobs:
           fi
 
           body=$(printf '<!-- community-contribution-notify -->\ncc %s — this PR was labeled `%s`.' "$MENTION" "$LABEL_NAME")
-          gh pr comment "$PR_NUMBER" --body "$body"
+          gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
+            -f "body=$body" >/dev/null
+          echo "Posted notification comment on PR #$PR_NUMBER."
