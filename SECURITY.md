@@ -30,7 +30,7 @@ Unless a repository specifies its own version table, security fixes are provided
 
 - **Acknowledgment:** We aim to acknowledge receipt of your report within **3 business days**.
 - **Triage & Updates:** We will validate the report, assess severity, and provide status updates through the private advisory or email thread.
-- **Coordinated Disclosure:** We follow a **90-day coordinated disclosure** window (or earlier by mutual agreement once a fix is released).
+- **Coordinated Disclosure:** Please allow us reasonable time to investigate and release a fix before publicly disclosing the vulnerability. We will coordinate the disclosure timeline with you.
 - **Credit:** With your permission, we are happy to credit you in the published GitHub Security Advisory and release notes.
 
 ## Safe Harbor
