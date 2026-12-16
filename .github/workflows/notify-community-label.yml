@@ -8,13 +8,25 @@ on:
         type: string
         default: "community contribution"
       label_color:
-        description: Hex color (without #) used if the label needs to be created
+        description: Hex color (without #) used if the community label needs to be created
         type: string
         default: "C2E0C6"
       label_description:
-        description: Description used if the label needs to be created
+        description: Description used if the community label needs to be created
         type: string
         default: "Pull request from community members"
+      first_time_label:
+        description: Label name for first-time contributors to the repository
+        type: string
+        default: "1st time contributor"
+      first_time_label_color:
+        description: Hex color (without #) used if the first-time label needs to be created
+        type: string
+        default: "BFD4F2"
+      first_time_label_description:
+        description: Description used if the first-time label needs to be created
+        type: string
+        default: "First-time contributor to this repository"
       mention:
         description: GitHub handle or team to mention (e.g., @rpaik-vijil)
         type: string
@@ -40,24 +52,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EVENT_ACTION: ${{ github.event.action }}
+          AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           LABEL_NAME: ${{ inputs.label }}
           LABEL_COLOR: ${{ inputs.label_color }}
           LABEL_DESCRIPTION: ${{ inputs.label_description }}
+          FIRST_TIME_LABEL: ${{ inputs.first_time_label }}
+          FIRST_TIME_LABEL_COLOR: ${{ inputs.first_time_label_color }}
+          FIRST_TIME_LABEL_DESCRIPTION: ${{ inputs.first_time_label_description }}
           MENTION: ${{ inputs.mention }}
         run: |
           set -euo pipefail
 
+          is_first_time=false
+          if [[ "$AUTHOR_ASSOCIATION" == "FIRST_TIME_CONTRIBUTOR" || "$AUTHOR_ASSOCIATION" == "FIRST_TIMER" ]]; then
+            is_first_time=true
+          fi
+
           if [[ "$EVENT_ACTION" == "opened" ]]; then
-            # Create the label if it doesn't exist yet on this repo (leaves existing label untouched)
+            # Create labels if they don't exist yet on this repo (leaves existing labels untouched)
             gh label create "$LABEL_NAME" \
               --repo "$GH_REPO" \
               --color "$LABEL_COLOR" \
               --description "$LABEL_DESCRIPTION" 2>/dev/null || true
 
-            gh api "repos/$GH_REPO/issues/$PR_NUMBER/labels" \
-              -f "labels[]=$LABEL_NAME" >/dev/null
-            echo "Applied label '$LABEL_NAME' to PR #$PR_NUMBER."
+            labels_args=(-f "labels[]=$LABEL_NAME")
+
+            if [[ "$is_first_time" == "true" ]]; then
+              gh label create "$FIRST_TIME_LABEL" \
+                --repo "$GH_REPO" \
+                --color "$FIRST_TIME_LABEL_COLOR" \
+                --description "$FIRST_TIME_LABEL_DESCRIPTION" 2>/dev/null || true
+
+              labels_args+=(-f "labels[]=$FIRST_TIME_LABEL")
+            fi
+
+            gh api "repos/$GH_REPO/issues/$PR_NUMBER/labels" "${labels_args[@]}" >/dev/null
+            echo "Applied community label(s) to PR #$PR_NUMBER (first_time=$is_first_time)."
           fi
 
           already_notified=$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
@@ -68,7 +99,12 @@ jobs:
             exit 0
           fi
 
-          body=$(printf '<!-- community-contribution-notify -->\ncc %s — this PR was labeled `%s`.' "$MENTION" "$LABEL_NAME")
+          if [[ "$EVENT_ACTION" == "opened" && "$is_first_time" == "true" ]]; then
+            body=$(printf '<!-- community-contribution-notify -->\ncc %s — this PR was labeled `%s` and `%s`.' "$MENTION" "$LABEL_NAME" "$FIRST_TIME_LABEL")
+          else
+            body=$(printf '<!-- community-contribution-notify -->\ncc %s — this PR was labeled `%s`.' "$MENTION" "$LABEL_NAME")
+          fi
+
           gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
             -f "body=$body" >/dev/null
           echo "Posted notification comment on PR #$PR_NUMBER."

@@ -29,7 +29,7 @@ Then require the `dco / Verify DCO Sign-off` status check in your branch protect
 
 ### Community Contribution Auto-Label & Notification (`.github/workflows/notify-community-label.yml`)
 
-Automatically applies the `community contribution` label (creating it if missing) to PRs opened by contributors outside `vijilAI`, and mentions a maintainer (`@rpaik-vijil` by default) in a PR comment — both on auto-labeled PRs and whenever the label is added manually. Uses `pull_request_target` with no code checkout so it works safely on fork PRs.
+Automatically applies the `community contribution` label (and `1st time contributor` when GitHub reports `FIRST_TIME_CONTRIBUTOR` or `FIRST_TIMER`) to PRs opened by contributors outside `vijilAI`, creating any missing labels automatically, and mentions a maintainer (`@rpaik-vijil` by default) in a PR comment — both on auto-labeled PRs and whenever `community contribution` is added manually. Uses `pull_request_target` with no code checkout so it works safely on fork PRs.
 
 To enable it in any `vijilAI` repository, add `.github/workflows/notify-community-label.yml`:
 
