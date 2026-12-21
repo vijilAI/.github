@@ -73,4 +73,4 @@ If the DCO check fails on your pull request:
 
 ## Security Vulnerability Report
 
-Please visit our [Security Policy page](URL) for reporting security vulnerability for Vijil's open-source software. 
+Please visit our [Security Policy page](https://github.com/vijilAI/.github/blob/main/SECURITY.md) for reporting security vulnerability for Vijil's open-source software.
