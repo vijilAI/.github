@@ -2,6 +2,10 @@
 
 Thank you for your interest in contributing to Vijil open-source projects!
 
+## Code of Conduct
+
+Everyone contributing to Vijil is expected to abide by our [Community Code of Conduct](https://github.com/vijilAI/.github/blob/main/CODE_OF_CONDUCT.md). If you have any concerns or questions, please email conduct@vijil.ai.
+
 ## Developer Certificate of Origin (DCO)
 
 All contributions require a Developer Certificate of Origin (DCO) sign-off. By signing off on your commits, you certify that you have the right to submit your work under the repository's open-source license in accordance with the [Developer Certificate of Origin v1.1](https://developercertificate.org/).
@@ -66,3 +70,7 @@ If the DCO check fails on your pull request:
 2. Keep changes focused and include tests where appropriate.
 3. Ensure all commits are signed off (`git commit -s`) and CI checks pass.
 4. Open a pull request describing the motivation and summary of your changes.
+
+## Security Vulnerability Report
+
+Please visit our [Security Policy page](https://github.com/vijilAI/.github/blob/main/SECURITY.md) for reporting security vulnerability for Vijil's open-source software.
