@@ -4,7 +4,7 @@ Thank you for your interest in contributing to Vijil open-source projects!
 
 ## Code of Conduct
 
-Everyone contributing to Vijil is expected to abide by our [Community Code of Conduct](URL). If you have any concerns or questions, please email conduct@vijil.ai. 
+Everyone contributing to Vijil is expected to abide by our [Community Code of Conduct](https://github.com/vijilAI/.github/blob/main/CODE_OF_CONDUCT.md). If you have any concerns or questions, please email conduct@vijil.ai.
 
 ## Developer Certificate of Origin (DCO)
 
